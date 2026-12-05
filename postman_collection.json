@@ -1,0 +1,152 @@
+{
+  "info": {
+    "name": "Student Management System API",
+    "_postman_id": "a6f7f15e-3c3d-4b2c-9c44-studentapi001",
+    "description": "Collection for Student Management System REST API including CRUD operations, filters, and error cases.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "studentId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Create Student (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data._id) { pm.collectionVariables.set('studentId', json.data._id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"email\": \"aarav@college.edu\",\n  \"rollNo\": \"CS2026-01\",\n  \"course\": \"B.Tech Computer Science\",\n  \"age\": 20\n}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "List All Students (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "Search & Filter Students (200)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/students?search=aarav&course=B.Tech Computer Science",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"],
+          "query": [
+            { "key": "search", "value": "aarav" },
+            { "key": "course", "value": "B.Tech Computer Science" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Student By ID (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      }
+    },
+    {
+      "name": "Update Student (200)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aarav Verma\",\n  \"age\": 21\n}"
+        },
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      }
+    },
+    {
+      "name": "Delete Student (200)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      }
+    },
+    {
+      "name": "Error: Empty Body Validation (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "Error: Duplicate Email (409)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Duplicate User\",\n  \"email\": \"aarav@college.edu\",\n  \"rollNo\": \"CS2026-99\",\n  \"course\": \"BCA\",\n  \"age\": 19\n}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "Error: Malformed JSON (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"name\": \"Broken" },
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "Error: Invalid ObjectId (400)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students/not-a-valid-id"
+      }
+    },
+    {
+      "name": "Error: Non-Existent ID (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students/6751b2c89f12a40012345678"
+      }
+    },
+    {
+      "name": "Error: Unknown Route (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/unknown-route"
+      }
+    }
+  ]
+}
